@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduPlatform — Academic & Sports Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:      #060a10;
+  --s1:      #0c1220;
+  --s2:      #111827;
+  --border:  #1f2d42;
+  --border2: #243040;
+  --primary: #3b82f6;
+  --green:   #10b981;
+  --amber:   #f59e0b;
+  --red:     #ef4444;
+  --purple:  #8b5cf6;
+  --cyan:    #06b6d4;
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+  --muted2:  #94a3b8;
+  --r:       10px;
+  --font:    'Outfit', sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font);
+       min-height: 100vh; display: flex; overflow-x: hidden; }
+
+/* ── GRID BG ── */
+body::before { content:''; position:fixed; inset:0; z-index:0;
+  background-image: radial-gradient(ellipse 80% 60% at 20% 0%, rgba(59,130,246,.06) 0%, transparent 60%),
+                    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(16,185,129,.04) 0%, transparent 60%),
+                    linear-gradient(rgba(31,45,66,.4) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(31,45,66,.4) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px; pointer-events:none; }
+
+/* ── SIDEBAR ── */
+aside { position: fixed; top:0; left:0; bottom:0; width:220px; z-index:100;
+  background: rgba(6,10,16,.95); border-right:1px solid var(--border);
+  backdrop-filter: blur(20px); display:flex; flex-direction:column; }
+
+.sidebar-logo { padding: 20px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; }
+.sidebar-logo .icon { width:34px; height:34px; background: linear-gradient(135deg, var(--primary), var(--cyan));
+  border-radius:8px; display:grid; place-items:center; font-size:16px; flex-shrink:0; }
+.sidebar-logo h1 { font-size:.9rem; font-weight:700; line-height:1.2; }
+.sidebar-logo p  { font-size:.65rem; color:var(--muted); font-family:var(--mono); }
+
+nav { flex:1; padding:12px 0; overflow-y:auto; }
+.nav-section { font-size:.6rem; font-family:var(--mono); letter-spacing:.1em; color:var(--muted);
+  padding:12px 18px 4px; text-transform:uppercase; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 18px; margin:1px 8px;
+  border-radius:8px; cursor:pointer; font-size:.85rem; color:var(--muted2);
+  transition: all .18s; border:none; background:none; width:calc(100% - 16px); text-align:left; }
+.nav-item:hover { background: rgba(59,130,246,.1); color:var(--text); }
+.nav-item.active { background: rgba(59,130,246,.18); color:var(--primary); font-weight:600; }
+.nav-item .ni { width:18px; font-size:15px; text-align:center; }
+
+.sidebar-footer { padding:12px 18px; border-top:1px solid var(--border);
+  font-size:.7rem; font-family:var(--mono); color:var(--muted); }
+.rd-dot { display:inline-block; width:7px; height:7px; border-radius:50%;
+  background:var(--muted); margin-right:6px; transition:.3s; }
+.rd-dot.on { background:var(--green); box-shadow:0 0 6px var(--green); }
+
+/* ── MAIN ── */
+main { margin-left:220px; flex:1; position:relative; z-index:1;
+  min-height:100vh; display:flex; flex-direction:column; }
+
+.page { display:none; padding:28px 28px 40px; animation: fadeUp .3s ease; }
+.page.active { display:block; }
+@keyframes fadeUp { from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+
+/* ── PAGE HEADER ── */
+.ph { display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:24px; gap:16px; flex-wrap:wrap; }
+.ph-left h2 { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; }
+.ph-left p  { font-size:.82rem; color:var(--muted2); margin-top:3px; }
+.ph-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ── CARDS ── */
+.card { background:var(--s1); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+.card-header { padding:14px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.card-header h3 { font-size:.9rem; font-weight:600; }
+.card-body { padding:18px; }
+.card-tag { font-size:.65rem; font-family:var(--mono); color:var(--primary);
+  background:rgba(59,130,246,.12); padding:3px 8px; border-radius:4px; letter-spacing:.05em; }
+
+/* ── STAT GRID ── */
+.stat-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin-bottom:24px; }
+.stat-card { background:var(--s1); border:1px solid var(--border); border-radius:var(--r);
+  padding:18px 20px; position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; top:0; right:0; width:80px; height:80px;
+  border-radius:50%; filter:blur(30px); opacity:.2; }
+.stat-card.blue::before   { background:var(--primary); }
+.stat-card.green::before  { background:var(--green); }
+.stat-card.amber::before  { background:var(--amber); }
+.stat-card.purple::before { background:var(--purple); }
+.stat-card.cyan::before   { background:var(--cyan); }
+.stat-value { font-size:2rem; font-weight:800; line-height:1; margin-bottom:4px; }
+.stat-value.blue   { color:var(--primary); }
+.stat-value.green  { color:var(--green); }
+.stat-value.amber  { color:var(--amber); }
+.stat-value.purple { color:var(--purple); }
+.stat-value.cyan   { color:var(--cyan); }
+.stat-label { font-size:.72rem; font-family:var(--mono); color:var(--muted); letter-spacing:.04em; }
+.stat-delta { font-size:.75rem; color:var(--green); margin-top:6px; }
+
+/* ── GRID LAYOUTS ── */
+.g2   { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.g3   { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.g12  { display:grid; grid-template-columns:1fr 2fr; gap:16px; }
+.g21  { display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+.mb16 { margin-bottom:16px; }
+.mb24 { margin-bottom:24px; }
+
+/* ── BUTTONS ── */
+.btn { padding:8px 16px; border:none; border-radius:8px; font-family:var(--font);
+  font-size:.82rem; font-weight:600; cursor:pointer; transition:all .18s;
+  display:inline-flex; align-items:center; gap:6px; }
+.btn:active { transform:scale(.97); }
+.btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:#2563eb; }
+.btn-green  { background:var(--green); color:#fff; }
+.btn-green:hover { background:#059669; }
+.btn-outline { background:transparent; border:1px solid var(--border2); color:var(--muted2); }
+.btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+.btn-sm { padding:5px 12px; font-size:.76rem; }
+.btn-ghost { background:rgba(255,255,255,.06); color:var(--text); }
+.btn-ghost:hover { background:rgba(255,255,255,.1); }
+
+/* ── BADGES ── */
+.badge { display:inline-block; padding:2px 8px; border-radius:4px;
+  font-family:var(--mono); font-size:.68rem; font-weight:500; }
+.badge-completed  { background:rgba(16,185,129,.15); color:var(--green); }
+.badge-in_progress{ background:rgba(59,130,246,.15); color:var(--primary); }
+.badge-pending    { background:rgba(245,158,11,.15); color:var(--amber); }
+.badge-not_started{ background:rgba(100,116,139,.15); color:var(--muted2); }
+.badge-upcoming   { background:rgba(59,130,246,.15); color:var(--primary); }
+.badge-sports     { background:rgba(16,185,129,.15); color:var(--green); }
+.badge-co_curricular { background:rgba(139,92,246,.15); color:var(--purple); }
+.badge-cultural   { background:rgba(245,158,11,.15); color:var(--amber); }
+.badge-community  { background:rgba(6,182,212,.15); color:var(--cyan); }
+.badge-confirmed  { background:rgba(16,185,129,.15); color:var(--green); }
+
+/* ── TABLES ── */
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.83rem; }
+thead th { padding:10px 14px; text-align:left; font-family:var(--mono);
+  font-size:.66rem; letter-spacing:.06em; color:var(--muted); border-bottom:1px solid var(--border);
+  font-weight:400; text-transform:uppercase; white-space:nowrap; }
+tbody td { padding:11px 14px; border-bottom:1px solid rgba(31,45,66,.5); vertical-align:middle; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:rgba(59,130,246,.04); }
+.td-name { font-weight:600; }
+.td-mono { font-family:var(--mono); font-size:.76rem; color:var(--muted2); }
+
+/* ── PROGRESS BAR ── */
+.prog-wrap { margin-top:6px; }
+.prog-bar { height:6px; background:rgba(31,45,66,.8); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; transition:width .6s ease; }
+.prog-fill.blue   { background: linear-gradient(90deg, var(--primary), var(--cyan)); }
+.prog-fill.green  { background: linear-gradient(90deg, var(--green), #34d399); }
+.prog-fill.amber  { background: linear-gradient(90deg, var(--amber), #fcd34d); }
+.prog-fill.red    { background: linear-gradient(90deg, var(--red), #f87171); }
+
+/* ── FORMS ── */
+.form-group { margin-bottom:14px; }
+label.fl { display:block; font-size:.7rem; font-family:var(--mono); letter-spacing:.05em;
+  color:var(--muted); margin-bottom:6px; text-transform:uppercase; }
+input, select, textarea {
+  width:100%; background:var(--bg); border:1px solid var(--border2);
+  border-radius:8px; color:var(--text); font-family:var(--font); font-size:.85rem;
+  padding:9px 12px; outline:none; transition:border-color .2s; }
+input:focus, select:focus, textarea:focus { border-color:var(--primary); }
+select option { background:var(--s2); }
+
+/* ── FP SCANNER ── */
+.fp-container { text-align:center; padding:20px 0; }
+.fp-ring { width:120px; height:120px; border-radius:50%; margin:0 auto 16px;
+  position:relative; display:grid; place-items:center; cursor:default; }
+.fp-ring::before { content:''; position:absolute; inset:0; border-radius:50%;
+  border:2px solid var(--border2); transition:border-color .3s; }
+.fp-ring.scanning::before { border-color:var(--primary); animation:spin 1.2s linear infinite; }
+.fp-ring.success::before  { border-color:var(--green); }
+.fp-ring.error::before    { border-color:var(--red); }
+.fp-icon { width:72px; height:72px; background:var(--s2); border-radius:50%;
+  display:grid; place-items:center; font-size:28px;
+  transition:background .3s; }
+.fp-ring.scanning .fp-icon { background:rgba(59,130,246,.15); }
+.fp-ring.success  .fp-icon { background:rgba(16,185,129,.15); }
+.fp-ring.error    .fp-icon { background:rgba(239,68,68,.15); }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── STATUS MESSAGES ── */
+.status { display:none; padding:10px 14px; border-radius:8px; font-size:.82rem;
+  font-family:var(--mono); line-height:1.5; margin-top:12px; }
+.status.show { display:block; }
+.status.ok  { background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.25); color:var(--green); }
+.status.err { background:rgba(239,68,68,.1);  border:1px solid rgba(239,68,68,.25);  color:var(--red); }
+.status.inf { background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.25); color:var(--primary); }
+
+/* ── TOPIC LIST ── */
+.topic-item { display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px solid rgba(31,45,66,.5); }
+.topic-item:last-child { border-bottom:none; }
+.topic-icon { width:32px; height:32px; border-radius:6px; display:grid; place-items:center;
+  font-size:14px; flex-shrink:0; }
+.topic-icon.completed  { background:rgba(16,185,129,.15); }
+.topic-icon.in_progress{ background:rgba(59,130,246,.15); }
+.topic-icon.pending    { background:rgba(245,158,11,.15); }
+.topic-icon.not_started{ background:rgba(31,45,66,.6); }
+.topic-name { font-size:.88rem; font-weight:500; }
+.topic-sub  { font-size:.72rem; font-family:var(--mono); color:var(--muted); margin-top:2px; }
+
+/* ── ENGAGEMENT SCORE RING ── */
+.score-ring { position:relative; width:80px; height:80px; flex-shrink:0; }
+.score-ring svg { transform:rotate(-90deg); }
+.score-ring .score-text { position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:.85rem; font-weight:700; line-height:1.1; }
+.score-ring .score-label { font-size:.55rem; font-family:var(--mono); color:var(--muted); }
+
+/* ── AI SUGGESTION ── */
+.ai-card { background:rgba(139,92,246,.08); border:1px solid rgba(139,92,246,.2);
+  border-radius:var(--r); padding:14px 16px; margin-bottom:10px; }
+.ai-card .ai-head { display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  font-size:.72rem; font-family:var(--mono); color:var(--purple); }
+.ai-card p { font-size:.84rem; line-height:1.5; color:var(--muted2); }
+
+/* ── ALERT ITEM ── */
+.alert-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid rgba(31,45,66,.4); }
+.alert-item:last-child { border-bottom:none; }
+.alert-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.alert-dot.win    { background:var(--green); }
+.alert-dot.miss   { background:var(--red); }
+.alert-dot.info   { background:var(--primary); }
+.alert-content p  { font-size:.83rem; line-height:1.4; }
+.alert-content small { font-size:.7rem; font-family:var(--mono); color:var(--muted); }
+
+/* ── CHART WRAPPER ── */
+.chart-wrap { position:relative; height:220px; }
+.chart-wrap.tall { height:280px; }
+
+/* ── EMPTY ── */
+.empty { text-align:center; padding:32px; color:var(--muted); font-family:var(--mono); font-size:.8rem; }
+
+/* ── TABS ── */
+.tabs { display:flex; gap:4px; margin-bottom:20px; background:var(--s1);
+  border:1px solid var(--border); border-radius:10px; padding:4px; width:fit-content; }
+.tab { padding:7px 16px; border-radius:7px; border:none; cursor:pointer;
+  font-family:var(--font); font-size:.82rem; font-weight:500; color:var(--muted2);
+  background:none; transition:all .18s; }
+.tab.active { background:var(--s2); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+
+/* ── SCORE BAR ROW ── */
+.score-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.score-row .sr-name { width:130px; font-size:.82rem; font-weight:500; flex-shrink:0; }
+.score-row .sr-bar  { flex:1; }
+.score-row .sr-val  { width:40px; text-align:right; font-family:var(--mono); font-size:.78rem; color:var(--muted2); }
+
+/* ── CHECKIN MODAL ── */
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+  z-index:200; backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+.overlay.show { display:flex; }
+.modal { background:var(--s1); border:1px solid var(--border2); border-radius:14px;
+  width:min(440px,95vw); padding:24px; position:relative; }
+.modal h3 { font-size:1.1rem; font-weight:700; margin-bottom:4px; }
+.modal .modal-sub { font-size:.78rem; color:var(--muted); font-family:var(--mono); margin-bottom:20px; }
+.modal-close { position:absolute; top:16px; right:16px; background:rgba(255,255,255,.06);
+  border:none; color:var(--muted2); width:28px; height:28px; border-radius:6px;
+  cursor:pointer; font-size:14px; }
+.modal-close:hover { color:var(--text); }
+
+/* ── VERSION TIMELINE ── */
+.version-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid rgba(31,45,66,.4); }
+.version-item:last-child { border-bottom:none; }
+.version-dot { width:8px; height:8px; border-radius:50%; background:var(--primary); flex-shrink:0; margin-top:5px; }
+.version-content .vc-ver  { font-family:var(--mono); font-size:.7rem; color:var(--primary); }
+.version-content .vc-note { font-size:.82rem; margin-top:1px; }
+.version-content .vc-meta { font-size:.7rem; font-family:var(--mono); color:var(--muted); margin-top:2px; }
+
+@media(max-width:900px) {
+  aside { width:180px; }
+  main  { margin-left:180px; }
+  .g2,.g3,.g12,.g21 { grid-template-columns:1fr; }
+}
+@media(max-width:640px) {
+  aside { transform:translateX(-100%); }
+  main  { margin-left:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ SIDEBAR ═══ -->
+<aside>
+  <div class="sidebar-logo">
+    <div class="icon">🎓</div>
+    <div>
+      <h1>EduPlatform</h1>
+      <p>v2.0 · Academic Suite</p>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="showPage('dashboard')">
+      <span class="ni">📊</span> Dashboard
+    </button>
+    <div class="nav-section">Attendance</div>
+    <button class="nav-item" onclick="showPage('attendance')">
+      <span class="ni">👆</span> Mark Attendance
+    </button>
+    <button class="nav-item" onclick="showPage('att-records')">
+      <span class="ni">📋</span> Records
+    </button>
+    <div class="nav-section">Curriculum</div>
+    <button class="nav-item" onclick="showPage('curriculum')">
+      <span class="ni">📚</span> Syllabus Tracker
+    </button>
+    <button class="nav-item" onclick="showPage('exams')">
+      <span class="ni">📝</span> Exam Schedule
+    </button>
+    <div class="nav-section">Activities</div>
+    <button class="nav-item" onclick="showPage('activities')">
+      <span class="ni">⚡</span> Activities & Sports
+    </button>
+    <button class="nav-item" onclick="showPage('checkin')">
+      <span class="ni">🏷️</span> Event Check-In
+    </button>
+    <div class="nav-section">Reports</div>
+    <button class="nav-item" onclick="showPage('engagement')">
+      <span class="ni">🔥</span> Engagement Scores
+    </button>
+    <button class="nav-item" onclick="showPage('reports')">
+      <span class="ni">📈</span> Analytics
+    </button>
+    <button class="nav-item" onclick="showPage('alerts')">
+      <span class="ni">🔔</span> Parent Alerts
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="rd-dot" id="rdDot"></span>
+    <span id="rdStatus">RD Service…</span>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════════ MAIN ═══════ -->
+<main>
+
+<!-- ── DASHBOARD ───────────────────────────────────────────────────── -->
+<div class="page active" id="page-dashboard">
+  <div class="ph">
+    <div class="ph-left">
+      <h2>📊 Dashboard</h2>
+      <p id="dashDate">Loading…</p>
+    </div>
+    <div class="ph-actions">
+      <button class="btn btn-outline btn-sm" onclick="loadAll()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="dashStats">
+    <div class="stat-card blue"><div class="stat-value blue" id="ds-students">—</div><div class="stat-label">TOTAL STUDENTS</div></div>
+    <div class="stat-card green"><div class="stat-value green" id="ds-present">—</div><div class="stat-label">PRESENT TODAY</div></div>
+    <div class="stat-card amber"><div class="stat-value amber" id="ds-events">—</div><div class="stat-label">UPCOMING EVENTS</div></div>
+    <div class="stat-card purple"><div class="stat-value purple" id="ds-engagement">—</div><div class="stat-label">AVG ENGAGEMENT</div></div>
+    <div class="stat-card cyan"><div class="stat-value cyan" id="ds-credits">—</div><div class="stat-label">CREDITS AWARDED</div></div>
+    <div class="stat-card blue"><div class="stat-value blue" id="ds-curriculum">—<span style="font-size:1rem">%</span></div><div class="stat-label">AVG CURRICULUM %</div></div>
+  </div>
+
+  <div class="g21 mb16">
+    <div class="card">
+      <div class="card-header"><h3>Attendance Trend (30 days)</h3><span class="card-tag">LIVE</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="attChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Activity Distribution</h3></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="actCatChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><h3>🏆 Top Performers</h3></div>
+      <div class="card-body" id="dashTopPerformers">…</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>📅 Upcoming Events</h3></div>
+      <div class="card-body" id="dashUpcomingEvents">…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ATTENDANCE ───────────────────────────────────────────────────── -->
+<div class="page" id="page-attendance">
+  <div class="ph">
+    <div class="ph-left"><h2>👆 Mark Attendance</h2><p>Place finger on scanner anytime — no student selection needed</p></div>
+    <div class="ph-actions">
+      <button class="btn btn-outline btn-sm" onclick="loadAttendancePage()">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="g12">
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- ALWAYS-ON FINGERPRINT CARD -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🔴 Live Scanner</h3>
+          <span class="card-tag" id="scannerStateTag">WAITING</span>
+        </div>
+        <div class="card-body">
+          <div class="fp-container">
+            <div class="fp-ring scanning" id="fpRing"><div class="fp-icon">☝️</div></div>
+            <p id="fpHint" style="font-size:.82rem;color:var(--muted2);margin-top:4px">
+              Scanner is <strong style="color:var(--green)">always active</strong> — just place any finger
+            </p>
+          </div>
+          <div class="status show inf" id="attStatus" style="text-align:center">
+            🟢 Waiting for fingerprint…
+          </div>
+          <!-- Last scan result -->
+          <div id="lastScanResult" style="display:none;margin-top:12px;padding:14px;border-radius:8px;
+               background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25)">
+            <div style="font-size:.72rem;font-family:var(--mono);color:var(--muted);margin-bottom:4px">LAST CHECK-IN</div>
+            <div id="lastScanName" style="font-weight:700;font-size:1rem"></div>
+            <div id="lastScanMeta" style="font-size:.75rem;font-family:var(--mono);color:var(--muted2);margin-top:2px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANUAL FALLBACK CARD -->
+      <div class="card">
+        <div class="card-header">
+          <h3>⌨️ Manual Fallback</h3>
+          <span class="card-tag" style="background:rgba(245,158,11,.12);color:var(--amber)">BACKUP</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:.78rem;color:var(--muted2);margin-bottom:14px">
+            Use this only when the fingerprint scanner is not working (hardware issue, injured finger, etc.)
+          </p>
+          <div class="form-group">
+            <label class="fl">Student ID or Roll Number</label>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="manualStudentInput" placeholder="Type Student ID (e.g. 101, 102…)"
+                style="flex:1"
+                onkeydown="if(event.key==='Enter') markAttendanceManual()" />
+              <button class="btn btn-primary" onclick="markAttendanceManual()" style="white-space:nowrap">
+                ✓ Mark
+              </button>
+            </div>
+          </div>
+          <!-- Autocomplete suggestion list -->
+          <div id="manualSuggestions" style="display:none;background:var(--s2);border:1px solid var(--border2);
+               border-radius:8px;overflow:hidden;margin-top:-8px;margin-bottom:10px"></div>
+          <div class="status" id="manualStatus"></div>
+        </div>
+      </div>
+
+    <!-- FINGERPRINT ENROLLMENT CARD -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🖊️ Enroll New Fingerprint</h3>
+          <span class="card-tag" style="background:rgba(139,92,246,.12);color:var(--purple)">ONBOARDING</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:.78rem;color:var(--muted2);margin-bottom:14px">
+            Register a student's fingerprint for the first time. Only needed once per student.
+          </p>
+          <div class="form-group">
+            <label class="fl">Select Student</label>
+            <select id="enrollStudent"></select>
+          </div>
+          <div class="fp-container" style="padding:12px 0">
+            <div class="fp-ring" id="fpRingEnroll"><div class="fp-icon">☝️</div></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="enrollFingerprint()">
+            ☝️ Capture & Enroll
+          </button>
+          <div class="status" id="enrollStatus"></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Today's Attendance</h3><span class="card-tag" id="todayCount">0 / 0</span></div>
+      <div class="card-body" style="padding:0">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Roll</th><th>Dept</th><th>Attendance %</th><th>Status</th></tr></thead>
+            <tbody id="attTableBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ATTENDANCE RECORDS ───────────────────────────────────────────── -->
+<div class="page" id="page-att-records">
+  <div class="ph">
+    <div class="ph-left"><h2>📋 Attendance Records</h2></div>
+    <div class="ph-actions">
+      <input type="date" id="attDateFilter" style="width:160px;padding:7px 10px;font-size:.8rem" />
+      <button class="btn btn-outline btn-sm" onclick="loadAttRecords()">Filter</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('attDateFilter').value='';loadAttRecords()">All</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Student</th><th>Roll</th><th>Type</th><th>Timestamp</th></tr></thead>
+          <tbody id="attRecBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CURRICULUM ───────────────────────────────────────────────────── -->
+<div class="page" id="page-curriculum">
+  <div class="ph">
+    <div class="ph-left"><h2>📚 Curriculum Tracker</h2><p>Topic-wise syllabus sync with AI suggestions</p></div>
+    <div class="ph-actions">
+      <select id="deptFilter" onchange="loadCurriculum()" style="width:130px;padding:7px 10px;font-size:.8rem">
+        <option value="">All Depts</option>
+        <option value="CSE">CSE</option><option value="ECE">ECE</option><option value="ME">ME</option>
+      </select>
+    </div>
+  </div>
+  <div id="curriculumList">…</div>
+</div>
+
+<!-- ── EXAMS ─────────────────────────────────────────────────────────── -->
+<div class="page" id="page-exams">
+  <div class="ph">
+    <div class="ph-left"><h2>📝 Exam Schedule</h2><p>Auto-scheduled based on curriculum completion</p></div>
+  </div>
+  <div class="card mb24">
+    <div class="card-header"><h3>All Scheduled Exams</h3></div>
+    <div class="card-body" style="padding:0">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Exam Type</th><th>Date</th><th>Auto-Scheduled</th><th>Trigger %</th><th>Status</th></tr></thead>
+          <tbody id="examsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ACTIVITIES ──────────────────────────────────────────────────── -->
+<div class="page" id="page-activities">
+  <div class="ph">
+    <div class="ph-left"><h2>⚡ Activities & Sports</h2><p>Co-curricular events, sports, tournaments</p></div>
+    <div class="ph-actions">
+      <select id="actCatFilter" onchange="loadActivities()" style="width:140px;padding:7px 10px;font-size:.8rem">
+        <option value="">All Categories</option>
+        <option value="sports">Sports</option>
+        <option value="co_curricular">Co-Curricular</option>
+        <option value="cultural">Cultural</option>
+        <option value="community">Community</option>
+      </select>
+    </div>
+  </div>
+  <div id="activitiesList">…</div>
+</div>
+
+<!-- ── EVENT CHECK-IN ──────────────────────────────────────────────── -->
+<div class="page" id="page-checkin">
+  <div class="ph">
+    <div class="ph-left"><h2>🏷️ Event Check-In</h2><p>Biometric check-in for activities & sports</p></div>
+  </div>
+  <div class="g12">
+    <div class="card">
+      <div class="card-header"><h3>Biometric Event Check-In</h3><span class="card-tag">MANTRA RD</span></div>
+      <div class="card-body">
+        <div class="fp-container">
+          <div class="fp-ring" id="fpRingCI"><div class="fp-icon">☝️</div></div>
+        </div>
+        <div class="form-group">
+          <label class="fl">Select Activity</label>
+          <select id="ciActivity" onchange="loadActivityParticipants()"></select>
+        </div>
+        <div class="form-group">
+          <label class="fl">Select Student</label>
+          <select id="ciStudent"></select>
+        </div>
+        <div class="form-group">
+          <label class="fl">Result / Position</label>
+          <input type="text" id="ciResult" placeholder="e.g. Winner, Runner-up, Participant…" />
+        </div>
+        <div class="form-group">
+          <label class="fl">Performance Notes</label>
+          <input type="text" id="ciNotes" placeholder="Optional notes…" />
+        </div>
+        <button class="btn btn-green" style="width:100%" onclick="activityCheckin()">
+          ☝️ Capture & Check In
+        </button>
+        <div class="status" id="ciStatus"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Activity Participants</h3><span class="card-tag" id="ciParticipantCount">0</span></div>
+      <div class="card-body" style="padding:0">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Roll</th><th>Checked In</th><th>Result</th><th>Credits</th></tr></thead>
+            <tbody id="ciParticipantsBody"><tr><td colspan="5" class="empty">Select an activity</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ENGAGEMENT ──────────────────────────────────────────────────── -->
+<div class="page" id="page-engagement">
+  <div class="ph">
+    <div class="ph-left"><h2>🔥 Engagement Scores</h2><p>Combined score: Attendance × 50% + Activities × 30% + Sports × 20%</p></div>
+  </div>
+  <div class="g21 mb16">
+    <div class="card">
+      <div class="card-header"><h3>Student Engagement Leaderboard</h3></div>
+      <div class="card-body" id="engagementList">…</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Score Distribution</h3></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="engChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Breakdown by Student</h3></div>
+    <div class="card-body" style="padding:0">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Student</th><th>Dept</th><th>Attendance %</th><th>Activity Score</th><th>Sports Score</th><th>Total Score</th><th>Grade</th></tr></thead>
+          <tbody id="engTableBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── REPORTS ─────────────────────────────────────────────────────── -->
+<div class="page" id="page-reports">
+  <div class="ph">
+    <div class="ph-left"><h2>📈 Analytics & Reports</h2></div>
+  </div>
+  <div class="g2 mb16">
+    <div class="card">
+      <div class="card-header"><h3>Activity Participation</h3></div>
+      <div class="card-body"><div class="chart-wrap tall"><canvas id="actParticipation"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Department-wise Engagement</h3></div>
+      <div class="card-body"><div class="chart-wrap tall"><canvas id="deptChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="g2 mb16">
+    <div class="card">
+      <div class="card-header"><h3>Curriculum Progress by Subject</h3></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="currChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Credits Distribution</h3></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="creditsChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Most & Least Participated Activities</h3></div>
+    <div class="card-body" style="padding:0">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>Category</th><th>Registered</th><th>Checked In</th><th>Participation %</th><th>Avg Credits</th></tr></thead>
+          <tbody id="actStatsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALERTS ──────────────────────────────────────────────────────── -->
+<div class="page" id="page-alerts">
+  <div class="ph">
+    <div class="ph-left"><h2>🔔 Parent Alerts</h2><p>Auto-generated alerts for participation and absences</p></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="card-header"><h3>All Parent Alerts</h3></div>
+      <div class="card-body" id="alertsList">…</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Alert Summary</h3></div>
+      <div class="card-body" id="alertsSummary">…</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ── MODALS ──────────────────────────────────────────────────────── -->
+<div class="overlay" id="topicModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('topicModal')">✕</button>
+    <h3 id="topicModalTitle">Topic Details</h3>
+    <p class="modal-sub" id="topicModalSub"></p>
+    <div class="form-group">
+      <label class="fl">Status</label>
+      <select id="topicStatus">
+        <option value="not_started">Not Started</option>
+        <option value="pending">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="fl">Hours Completed</label>
+      <input type="number" id="topicHours" min="0" />
+    </div>
+    <div id="topicVersions" style="margin-top:16px;display:none">
+      <label class="fl">Version History</label>
+      <div id="topicVersionList"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-primary" style="flex:1" onclick="updateTopic()">Save Changes</button>
+      <button class="btn btn-outline" onclick="closeModal('topicModal')">Cancel</button>
+    </div>
+    <div class="status" id="topicStatus2"></div>
+  </div>
+</div>
+
+<div class="overlay" id="subjectModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('subjectModal')">✕</button>
+    <h3 id="subjectModalTitle">Subject Details</h3>
+    <p class="modal-sub" id="subjectModalSub"></p>
+    <div id="subjectTopicList"></div>
+    <div style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <label class="fl" style="margin:0">AI Suggestions</label>
+        <button class="btn btn-outline btn-sm" onclick="generateSuggestion()">✨ Generate New</button>
+      </div>
+      <div id="subjectAISuggestions">…</div>
+    </div>
+    <div style="margin-top:16px">
+      <label class="fl">Curriculum Version History</label>
+      <div id="subjectVersions">…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API    = 'http://127.0.0.1:8000';
+const RD_URL = 'http://localhost:11100/rd/capture';
+const PID_XML = `<?xml version="1.0"?><PidOptions ver="1.0"><Opts fCount="1" fType="2" iCount="0" pCount="0" format="0" pidVer="2.0" timeout="10000" posh="UNKNOWN" env="P" /><CustOpts><Param name="mantrakey" value="" /></CustOpts></PidOptions>`;
+
+let charts = {};
+let currentTopicId = null;
+let currentSubjectId = null;
+
+// ── NAVIGATION ────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  // lazy-load data
+  const loaders = {
+    'dashboard':   loadDashboard,
+    'attendance':  loadAttendancePage,
+    'att-records': loadAttRecords,
+    'curriculum':  loadCurriculum,
+    'exams':       loadExams,
+    'activities':  loadActivities,
+    'checkin':     loadCheckinPage,
+    'engagement':  loadEngagement,
+    'reports':     loadReports,
+    'alerts':      loadAlerts,
+  };
+  if (loaders[id]) loaders[id]();
+}
+
+// ── RD SERVICE ────────────────────────────────────────────────────────
+async function checkRD() {
+  const dot = document.getElementById('rdDot');
+  const st  = document.getElementById('rdStatus');
+  try {
+    await fetch('http://localhost:11100/rd/info', { method:'RDSERVICE', signal:AbortSignal.timeout(2000) });
+    dot.classList.add('on'); st.textContent = 'RD Online';
+  } catch {
+    dot.classList.remove('on'); st.textContent = 'RD Offline';
+  }
+}
+
+async function captureFingerprint(ringId) {
+  const ring = document.getElementById(ringId);
+  setRing(ringId,'scanning');
+  try {
+    const r = await fetch(RD_URL, { method:'CAPTURE', headers:{'Content-Type':'text/xml;charset=UTF-8'}, body:PID_XML });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const xml = await r.text();
+    if (!xml.includes('<PidData>')) throw new Error('Invalid RD response');
+    setRing(ringId,'success');
+    return xml;
+  } catch(e) {
+    setRing(ringId,'error');
+    throw e;
+  }
+}
+
+function setRing(id,state) {
+  const r = document.getElementById(id);
+  r.className = 'fp-ring' + (state?' '+state:'');
+  setTimeout(()=>{ if(state!=='') r.className='fp-ring'; }, 3000);
+}
+
+// ── API HELPERS ───────────────────────────────────────────────────────
+async function api(path, opts={}) {
+  const r = await fetch(API+path, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
+  return j;
+}
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.className = `status show ${type}`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [sum, eng, actStats, currProg] = await Promise.all([
+      api('/dashboard/summary'),
+      api('/engagement'),
+      api('/reports/activity-stats'),
+      api('/reports/curriculum-progress'),
+    ]);
+    document.getElementById('dashDate').textContent = `Today: ${sum.date}`;
+    document.getElementById('ds-students').textContent  = sum.total_students;
+    document.getElementById('ds-present').textContent   = sum.present_today;
+    document.getElementById('ds-events').textContent    = sum.upcoming_events;
+    document.getElementById('ds-engagement').textContent= sum.avg_engagement_score ?? '—';
+    document.getElementById('ds-credits').textContent   = sum.total_credits_awarded;
+    document.getElementById('ds-curriculum').textContent= sum.avg_curriculum_completion ?? '—';
+
+    // Top performers
+    const top = eng.slice(0,5);
+    document.getElementById('dashTopPerformers').innerHTML = top.map((e,i) => `
+      <div class="score-row">
+        <div class="sr-name">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${e.name}</div>
+        <div class="sr-bar"><div class="prog-bar"><div class="prog-fill ${i<3?'green':'blue'}" style="width:${e.total_score}%"></div></div></div>
+        <div class="sr-val">${e.total_score}</div>
+      </div>`).join('');
+
+    // Upcoming events
+    const acts = await api('/activities?status=upcoming');
+    document.getElementById('dashUpcomingEvents').innerHTML = acts.slice(0,5).map(a => `
+      <div class="topic-item">
+        <div class="topic-icon ${a.category}">${{sports:'⚽',co_curricular:'💻',cultural:'🎭',community:'❤️'}[a.category]||'⚡'}</div>
+        <div><div class="topic-name">${a.name}</div>
+        <div class="topic-sub">${a.start_date} · ${a.venue||'TBD'} · ${a.credits} credits</div></div>
+      </div>`).join('') || '<div class="empty">No upcoming events</div>';
+
+    // Attendance chart (last 30 days mock from stats)
+    const attStats = await api('/attendance/stats');
+    drawAttChart(attStats.students);
+
+    // Activity category chart
+    const cats = actStats.category_breakdown;
+    drawPieChart('actCatChart', cats.map(c=>c.category), cats.map(c=>c.total_participations),
+      ['#10b981','#8b5cf6','#f59e0b','#06b6d4']);
+  } catch(e) { console.error(e); }
+}
+
+function drawAttChart(students) {
+  const ctx = document.getElementById('attChart').getContext('2d');
+  if (charts.att) charts.att.destroy();
+  const labels = students.map(s=>s.name.split(' ')[0]);
+  const data   = students.map(s=>s.percent);
+  charts.att = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets:[{
+        label:'Attendance %',
+        data,
+        backgroundColor: data.map(v => v>=75?'rgba(16,185,129,.7)':v>=60?'rgba(245,158,11,.7)':'rgba(239,68,68,.7)'),
+        borderRadius:4,
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ y:{min:0,max:100,ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(31,45,66,.6)'}},
+               x:{ticks:{color:'#64748b',font:{size:10}},grid:{display:false}} } }
+  });
+}
+
+function drawPieChart(canvasId, labels, data, colors) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  if (charts[canvasId]) charts[canvasId].destroy();
+  charts[canvasId] = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets:[{data, backgroundColor:colors, borderWidth:0, hoverOffset:4}] },
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{color:'#94a3b8',font:{size:11},boxWidth:12,padding:12} } } }
+  });
+}
+
+// ── ATTENDANCE ────────────────────────────────────────────────────────
+
+let _fpPollActive  = false;   // is the always-on loop running?
+let _fpPollTimer   = null;    // setTimeout handle
+let _allStudents   = [];      // cached for autocomplete
+
+async function loadAttendancePage() {
+  // Cache students for manual autocomplete
+  _allStudents = await api('/students');
+  // Wire up manual input autocomplete
+  const inp = document.getElementById('manualStudentInput');
+  inp.addEventListener('input', handleManualInput);
+
+  const stats = await api('/attendance/stats');
+  document.getElementById('todayCount').textContent = `${stats.present_today} / ${stats.total_students} today`;
+  const tbody = document.getElementById('attTableBody');
+  tbody.innerHTML = stats.students.map(s => `
+    <tr>
+      <td class="td-name">${s.name}</td>
+      <td class="td-mono">${s.roll}</td>
+      <td><span class="badge badge-${s.dept.toLowerCase()}">${s.dept}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prog-bar" style="flex:1;height:5px">
+            <div class="prog-fill ${s.percent>=75?'green':s.percent>=60?'amber':'red'}" style="width:${s.percent}%"></div>
+          </div>
+          <span class="td-mono">${s.percent}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${s.percent>=75?'badge-completed':s.percent>=60?'badge-pending':'badge-not_started'}">
+        ${s.percent>=75?'Good':s.percent>=60?'Average':'Low'}
+      </span></td>
+    </tr>`).join('');
+
+  // Load enrollment dropdown
+  loadEnrollStudents();
+  // Start always-on scanner loop if not already running
+  startFpPolling();
+}
+
+// ── Always-on fingerprint polling loop ───────────────────────────────
+function startFpPolling() {
+  if (_fpPollActive) return;  // already running
+  _fpPollActive = true;
+  setRing('fpRing', 'scanning');
+  document.getElementById('scannerStateTag').textContent = 'ACTIVE';
+  document.getElementById('scannerStateTag').style.cssText =
+    'background:rgba(16,185,129,.15);color:var(--green)';
+  fpPollCycle();
+}
+
+function stopFpPolling() {
+  _fpPollActive = false;
+  clearTimeout(_fpPollTimer);
+}
+
+async function fpPollCycle() {
+  if (!_fpPollActive) return;
+  try {
+    // Fire a CAPTURE call to the RD service
+    const r = await fetch(RD_URL, {
+      method: 'CAPTURE',
+      headers: { 'Content-Type': 'text/xml;charset=UTF-8' },
+      body: PID_XML,
+      signal: AbortSignal.timeout(12000)   // 10s scan window + buffer
+    });
+    if (!r.ok) throw new Error(`RD HTTP ${r.status}`);
+    const xml = await r.text();
+    if (!xml.includes('<PidData>')) throw new Error('No PID data in response');
+
+    // Got a fingerprint — identify and mark
+    setRing('fpRing', 'success');
+    showStatus('attStatus', '🔍 Identifying student…', 'inf');
+    try {
+      const result = await api('/fingerprint-scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pid_data: xml })
+      });
+      // Success
+      showStatus('attStatus', `✅ ${result.student.name} — Attendance marked at ${result.timestamp}`, 'ok');
+      document.getElementById('lastScanResult').style.display = 'block';
+      document.getElementById('lastScanName').textContent = result.student.name;
+      document.getElementById('lastScanMeta').textContent =
+        `Roll: ${result.student.roll_number} · ${result.student.department} · ${result.timestamp}`;
+      loadAttendancePage();  // refresh stats table
+    } catch(e) {
+      if (e.message.includes('Already marked')) {
+        showStatus('attStatus', `⚠️ Already marked today — duplicate scan ignored`, 'inf');
+      } else if (e.message.includes('not found') || e.message.includes('not recognised')) {
+        showStatus('attStatus', '❌ Fingerprint not recognised — student not in database', 'err');
+      } else {
+        showStatus('attStatus', '❌ ' + e.message, 'err');
+      }
+    }
+
+    // Brief pause to show result, then restart scan
+    await sleep(2500);
+    setRing('fpRing', 'scanning');
+    showStatus('attStatus', '🟢 Waiting for next fingerprint…', 'inf');
+
+  } catch(e) {
+    // RD service offline or timeout — show warning, retry after delay
+    const isOffline = e.name === 'TypeError' || e.name === 'TimeoutError';
+    setRing('fpRing', isOffline ? 'error' : 'scanning');
+    document.getElementById('scannerStateTag').textContent = isOffline ? 'OFFLINE' : 'ACTIVE';
+    document.getElementById('scannerStateTag').style.cssText = isOffline
+      ? 'background:rgba(239,68,68,.12);color:var(--red)'
+      : 'background:rgba(16,185,129,.15);color:var(--green)';
+    if (isOffline) {
+      showStatus('attStatus',
+        '⚠️ Fingerprint scanner offline — use manual entry below. Retrying in 5s…', 'err');
+      await sleep(5000);
+      setRing('fpRing', 'scanning');
+      showStatus('attStatus', '🟢 Waiting for fingerprint…', 'inf');
+    }
+    // Timeout just means no finger placed — that's normal, loop immediately
+  }
+
+  // Schedule next cycle
+  if (_fpPollActive) {
+    _fpPollTimer = setTimeout(fpPollCycle, 300);
+  }
+}
+
+function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+// ── Manual fallback ───────────────────────────────────────────────────
+function handleManualInput(e) {
+  const val = e.target.value.trim().toLowerCase();
+  const box  = document.getElementById('manualSuggestions');
+  if (!val) { box.style.display = 'none'; return; }
+  const matches = _allStudents.filter(s =>
+    s.roll_number.toLowerCase().includes(val) ||
+    s.name.toLowerCase().includes(val) ||
+    String(s.id).includes(val)
+  ).slice(0, 6);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = matches.map(s => `
+    <div onclick="selectManualStudent(${s.id},'${s.roll_number}')"
+      style="padding:9px 12px;cursor:pointer;font-size:.84rem;border-bottom:1px solid var(--border);
+             transition:background .15s"
+      onmouseover="this.style.background='rgba(59,130,246,.1)'"
+      onmouseout="this.style.background=''">
+      <strong>${s.name}</strong>
+      <span class="td-mono" style="font-size:.72rem;margin-left:8px">${s.roll_number} · ${s.department}</span>
+    </div>`).join('');
+}
+
+function selectManualStudent(id, roll) {
+  document.getElementById('manualStudentInput').value = roll;
+  document.getElementById('manualStudentInput').dataset.selectedId = id;
+  document.getElementById('manualSuggestions').style.display = 'none';
+}
+
+async function markAttendanceManual() {
+  const inp = document.getElementById('manualStudentInput');
+  const raw = inp.value.trim();
+  if (!raw) { showStatus('manualStatus', 'Enter a student ID or roll number', 'err'); return; }
+
+  // Resolve student: prefer the autocomplete-selected ID, else lookup by roll/id
+  let studentId = inp.dataset.selectedId ? parseInt(inp.dataset.selectedId) : null;
+  if (!studentId) {
+    const match = _allStudents.find(s =>
+      s.roll_number === raw || String(s.id) === raw
+    );
+    if (!match) { showStatus('manualStatus', `Student "${raw}" not found`, 'err'); return; }
+    studentId = match.id;
+  }
+
+  showStatus('manualStatus', 'Marking attendance…', 'inf');
+  try {
+    const r = await api('/mark-attendance-manual', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ student_id: studentId })
+    });
+    showStatus('manualStatus', `✅ ${r.student.name} — marked at ${r.timestamp} (manual)`, 'ok');
+    inp.value = '';
+    delete inp.dataset.selectedId;
+    loadAttendancePage();
+  } catch(e) {
+    showStatus('manualStatus', '❌ ' + e.message, 'err');
+  }
+}
+
+async function loadAttRecords() {
+  const d = document.getElementById('attDateFilter').value;
+  const rows = await api('/attendance'+(d?`?date_filter=${d}`:''));
+  document.getElementById('attRecBody').innerHTML = rows.length
+    ? rows.map(r=>`<tr>
+        <td class="td-mono">${r.id}</td>
+        <td class="td-name">${r.name}</td>
+        <td class="td-mono">${r.roll_number}</td>
+        <td><span class="badge badge-${r.type==='class'?'completed':'in_progress'}">${r.type}</span></td>
+        <td class="td-mono">${r.timestamp}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No records</td></tr>';
+}
+
+// ── CURRICULUM ────────────────────────────────────────────────────────
+async function loadCurriculum() {
+  const dept = document.getElementById('deptFilter').value;
+  const subjects = await api('/subjects'+(dept?`?department=${dept}`:''));
+  const container = document.getElementById('curriculumList');
+  container.innerHTML = subjects.map(s => {
+    const pct = s.completion_percent;
+    return `
+    <div class="card mb16">
+      <div class="card-header" style="cursor:pointer" onclick="openSubjectModal(${s.id},'${s.name}','${s.code}')">
+        <div>
+          <h3>${s.name} <span style="font-family:var(--mono);font-size:.7rem;color:var(--muted)">${s.code}</span></h3>
+          <div style="font-size:.74rem;color:var(--muted);margin-top:2px">${s.department} · Year ${s.year} · ${s.credits} credits · ${s.total_hours}h</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="text-align:right">
+            <div style="font-size:1.4rem;font-weight:800;color:${pct>=70?'var(--green)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</div>
+            <div style="font-size:.68rem;font-family:var(--mono);color:var(--muted)">${s.topics_completed}/${s.topics_total} topics</div>
+          </div>
+          <button class="btn btn-outline btn-sm">View ›</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="prog-bar" style="height:8px;margin-bottom:12px">
+          <div class="prog-fill ${pct>=70?'green':pct>=40?'amber':'red'}" style="width:${pct}%"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+          ${[
+            ['completed','✅','Completed',s.topics_completed],
+            ['in_progress','🔄','In Progress',s.topics_in_progress],
+            ['pending','⏳','Pending',s.topics_total-s.topics_completed-s.topics_in_progress-
+              (s.topics_total-s.topics_completed-s.topics_in_progress)],
+            ['not_started','⭕','Not Started',s.topics_total-s.topics_completed-s.topics_in_progress],
+          ].map(([cls,ico,label,count])=>`
+            <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:1.1rem">${ico}</div>
+              <div style="font-size:.72rem;font-family:var(--mono);color:var(--muted)">${label}</div>
+              <div style="font-weight:700;margin-top:2px">${count}</div>
+            </div>`).join('')}
+        </div>
+        <div id="topicList-${s.id}">
+          ${renderTopicList([], s.id, true)}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Load topics for each subject
+  for (const s of subjects) {
+    const topics = await api(`/subjects/${s.id}/topics`);
+    document.getElementById(`topicList-${s.id}`).innerHTML = renderTopicList(topics, s.id);
+  }
+}
+
+function renderTopicList(topics, subjectId, skeleton=false) {
+  if (skeleton) return '<div style="color:var(--muted);font-size:.8rem">Loading topics…</div>';
+  return topics.map(t => {
+    const icons = {completed:'✅',in_progress:'🔄',pending:'⏳',not_started:'⭕'};
+    const res = t.resources ? JSON.parse(t.resources) : {};
+    return `
+    <div class="topic-item" onclick="openTopicModal(${t.id},'${t.name.replace(/'/g,"\\'")}','${t.status}',${t.hours_completed},${t.hours_planned},${subjectId})" style="cursor:pointer">
+      <div class="topic-icon ${t.status}">${icons[t.status]||'⭕'}</div>
+      <div style="flex:1">
+        <div class="topic-name">${t.name}</div>
+        <div class="topic-sub">${t.hours_completed}/${t.hours_planned}h · 
+          ${res.notes?`<a href="${res.notes}" style="color:var(--primary);text-decoration:none" onclick="event.stopPropagation()">📄 Notes</a>`:''} 
+          ${res.video?`<a href="${res.video}" style="color:var(--cyan);text-decoration:none" onclick="event.stopPropagation()">🎥 Video</a>`:''}
+        </div>
+      </div>
+      <span class="badge badge-${t.status}">${t.status.replace('_',' ')}</span>
+    </div>`;
+  }).join('');
+}
+
+function openTopicModal(id, name, status, hoursCompleted, hoursPlanned, subjectId) {
+  currentTopicId = id;
+  currentSubjectId = subjectId;
+  document.getElementById('topicModalTitle').textContent = name;
+  document.getElementById('topicModalSub').textContent = `${hoursCompleted}/${hoursPlanned} hours completed`;
+  document.getElementById('topicStatus').value = status;
+  document.getElementById('topicHours').value = hoursCompleted;
+  document.getElementById('topicModal').classList.add('show');
+}
+
+async function openSubjectModal(id, name, code) {
+  currentSubjectId = id;
+  document.getElementById('subjectModalTitle').textContent = name;
+  document.getElementById('subjectModalSub').textContent = code;
+  document.getElementById('subjectModal').classList.add('show');
+  // Load topics
+  const topics = await api(`/subjects/${id}/topics`);
+  document.getElementById('subjectTopicList').innerHTML = renderTopicList(topics, id);
+  // Load suggestions
+  loadAISuggestions(id);
+  // Load versions
+  loadVersionHistory(id);
+}
+
+async function loadAISuggestions(sid) {
+  const suggestions = await api(`/subjects/${sid}/ai-suggestions`);
+  document.getElementById('subjectAISuggestions').innerHTML = suggestions.length
+    ? suggestions.map(s=>`
+        <div class="ai-card">
+          <div class="ai-head">✨ AI · ${s.generated_at.slice(0,10)} ${s.applied?'<span style="color:var(--green)">✓ Applied</span>':''}</div>
+          <p>${s.suggestion}</p>
+        </div>`).join('')
+    : '<div class="empty">No suggestions yet</div>';
+}
+
+async function generateSuggestion() {
+  try {
+    const r = await api(`/subjects/${currentSubjectId}/ai-suggestions/generate`, {method:'POST'});
+    await loadAISuggestions(currentSubjectId);
+  } catch(e) { alert(e.message); }
+}
+
+async function loadVersionHistory(sid) {
+  const versions = await api(`/subjects/${sid}/versions`);
+  document.getElementById('subjectVersions').innerHTML = versions.length
+    ? versions.map(v=>`
+        <div class="version-item">
+          <div class="version-dot"></div>
+          <div class="version-content">
+            <div class="vc-ver">${v.version}</div>
+            <div class="vc-note">${v.notes||'No notes'}</div>
+            <div class="vc-meta">${v.changed_by} · ${v.changed_at.slice(0,10)}</div>
+          </div>
+        </div>`).join('')
+    : '<div class="empty">No history</div>';
+}
+
+async function updateTopic() {
+  const status = document.getElementById('topicStatus').value;
+  const hours  = parseInt(document.getElementById('topicHours').value)||0;
+  try {
+    const r = await api(`/topics/${currentTopicId}`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({status, hours_completed:hours})
+    });
+    showStatus('topicStatus2',`Saved. Subject completion: ${r.completion_percent}%`,'ok');
+    loadCurriculum();
+    setTimeout(()=>closeModal('topicModal'), 1200);
+  } catch(e) { showStatus('topicStatus2',e.message,'err'); }
+}
+
+// ── EXAMS ─────────────────────────────────────────────────────────────
+async function loadExams() {
+  const subjects = await api('/subjects');
+  let rows = [];
+  for (const s of subjects) {
+    const exams = await api(`/subjects/${s.id}/exams`);
+    exams.forEach(e => rows.push({...e, subject_name:s.name}));
+  }
+  rows.sort((a,b)=>(a.scheduled_date||'').localeCompare(b.scheduled_date||''));
+  document.getElementById('examsBody').innerHTML = rows.length
+    ? rows.map(e=>`<tr>
+        <td class="td-name">${e.subject_name}</td>
+        <td>${e.exam_type}</td>
+        <td class="td-mono">${e.scheduled_date||'TBD'}</td>
+        <td><span class="badge ${e.auto_scheduled?'badge-in_progress':'badge-not_started'}">${e.auto_scheduled?'🤖 Auto':'Manual'}</span></td>
+        <td class="td-mono">${e.trigger_percent}%</td>
+        <td><span class="badge badge-${e.status}">${e.status}</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty">No exams</td></tr>';
+}
+
+// ── ACTIVITIES ────────────────────────────────────────────────────────
+async function loadActivities() {
+  const cat = document.getElementById('actCatFilter').value;
+  const acts = await api('/activities'+(cat?`?category=${cat}`:''));
+  const icons = {sports:'⚽',co_curricular:'💻',cultural:'🎭',community:'❤️'};
+  document.getElementById('activitiesList').innerHTML = `
+    <div class="g2">${acts.map(a=>`
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>${icons[a.category]||'⚡'} ${a.name}</h3>
+            <div style="font-size:.73rem;color:var(--muted);margin-top:2px">${a.venue||'TBD'} · ${a.start_date}</div>
+          </div>
+          <span class="badge badge-${a.status}">${a.status}</span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:.82rem;color:var(--muted2);margin-bottom:12px">${a.description||''}</p>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+            <div><div class="td-mono" style="font-size:.68rem">CATEGORY</div><span class="badge badge-${a.category}">${a.category.replace('_',' ')}</span></div>
+            <div><div class="td-mono" style="font-size:.68rem">CREDITS</div><div style="font-weight:700;color:var(--amber)">${a.credits} pts</div></div>
+            <div><div class="td-mono" style="font-size:.68rem">REGISTERED</div><div style="font-weight:700">${a.registered}/${a.max_participants||'∞'}</div></div>
+            <div><div class="td-mono" style="font-size:.68rem">CHECKED IN</div><div style="font-weight:700;color:var(--green)">${a.checked_in}</div></div>
+          </div>
+          <div class="prog-bar" style="height:5px">
+            <div class="prog-fill green" style="width:${a.max_participants?Math.min(100,a.registered/a.max_participants*100):0}%"></div>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+// ── CHECK-IN ──────────────────────────────────────────────────────────
+async function loadCheckinPage() {
+  const [acts, students] = await Promise.all([api('/activities'), api('/students')]);
+  document.getElementById('ciActivity').innerHTML = acts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  document.getElementById('ciStudent').innerHTML  = students.map(s=>`<option value="${s.id}">${s.name} (${s.roll_number})</option>`).join('');
+  loadActivityParticipants();
+}
+
+async function loadActivityParticipants() {
+  const aid = document.getElementById('ciActivity').value;
+  if (!aid) return;
+  try {
+    const parts = await api(`/activities/${aid}/participants`);
+    document.getElementById('ciParticipantCount').textContent = parts.length+' registered';
+    document.getElementById('ciParticipantsBody').innerHTML = parts.length
+      ? parts.map(p=>`<tr>
+          <td class="td-name">${p.name}</td>
+          <td class="td-mono">${p.roll_number}</td>
+          <td>${p.checked_in?`<span class="badge badge-completed">✓ ${p.checkin_time?.slice(11,16)||'yes'}</span>`:'<span class="badge badge-not_started">—</span>'}</td>
+          <td style="font-size:.8rem">${p.result||'—'}</td>
+          <td><span style="color:var(--amber);font-weight:600">${p.credits_awarded}</span></td>
+        </tr>`).join('')
+      : '<tr><td colspan="5" class="empty">No participants</td></tr>';
+  } catch(e) {}
+}
+
+async function activityCheckin() {
+  const aid = parseInt(document.getElementById('ciActivity').value);
+  const sid = parseInt(document.getElementById('ciStudent').value);
+  const result = document.getElementById('ciResult').value;
+  const notes  = document.getElementById('ciNotes').value;
+  if (!aid||!sid) { showStatus('ciStatus','Select activity and student','err'); return; }
+  showStatus('ciStatus','Scanning fingerprint…','inf');
+  let pid;
+  try { pid = await captureFingerprint('fpRingCI'); }
+  catch(e) { showStatus('ciStatus','RD error: '+e.message,'err'); return; }
+  try {
+    const r = await api('/activities/checkin', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({student_id:sid, activity_id:aid, pid_data:pid, result, performance_notes:notes})
+    });
+    showStatus('ciStatus',`✓ ${r.message} · ${r.credits_awarded} credits awarded`,'ok');
+    loadActivityParticipants();
+  } catch(e) { showStatus('ciStatus',e.message,'err'); }
+}
+
+// ── ENGAGEMENT ────────────────────────────────────────────────────────
+async function loadEngagement() {
+  const data = await api('/engagement');
+  // Score list
+  document.getElementById('engagementList').innerHTML = data.map((e,i) => {
+    const grade = e.total_score>=85?'A+':e.total_score>=70?'A':e.total_score>=55?'B':e.total_score>=40?'C':'D';
+    const col = e.total_score>=70?'green':e.total_score>=50?'amber':'red';
+    return `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      ${scoreRing(e.total_score, col)}
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:.9rem">${e.name} <span class="td-mono">${e.roll_number}</span></div>
+        <div style="font-size:.72rem;font-family:var(--mono);color:var(--muted);margin-top:2px">
+          Att: ${e.attendance_score.toFixed(0)} · Act: ${e.activity_score.toFixed(0)} · Sports: ${e.sports_score.toFixed(0)}
+        </div>
+        <div class="prog-bar" style="margin-top:5px;height:4px">
+          <div class="prog-fill ${col}" style="width:${e.total_score}%"></div>
+        </div>
+      </div>
+      <span class="badge badge-${col==='green'?'completed':col==='amber'?'pending':'not_started'}" style="font-size:.8rem">${grade}</span>
+    </div>`;
+  }).join('');
+
+  // Chart
+  const ctx = document.getElementById('engChart').getContext('2d');
+  if (charts.eng) charts.eng.destroy();
+  charts.eng = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels:['Attendance','Activity','Sports'],
+      datasets: data.slice(0,5).map((e,i) => ({
+        label:e.name.split(' ')[0],
+        data:[e.attendance_score,e.activity_score,e.sports_score],
+        borderColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4'][i],
+        backgroundColor:['rgba(59,130,246,.1)','rgba(16,185,129,.1)','rgba(245,158,11,.1)','rgba(139,92,246,.1)','rgba(6,182,212,.1)'][i],
+        pointBackgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4'][i],
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},
+      scales:{r:{grid:{color:'rgba(31,45,66,.8)'},pointLabels:{color:'#94a3b8'},ticks:{display:false}}}}
+  });
+
+  // Table
+  document.getElementById('engTableBody').innerHTML = data.map((e,i) => {
+    const grade = e.total_score>=85?'A+':e.total_score>=70?'A':e.total_score>=55?'B':e.total_score>=40?'C':'D';
+    return `<tr>
+      <td class="td-mono">#${i+1}</td>
+      <td class="td-name">${e.name}</td>
+      <td><span class="badge">${e.department}</span></td>
+      <td class="td-mono">${e.attendance_score.toFixed(0)}</td>
+      <td class="td-mono">${e.activity_score.toFixed(0)}</td>
+      <td class="td-mono">${e.sports_score.toFixed(0)}</td>
+      <td><strong style="color:${e.total_score>=70?'var(--green)':e.total_score>=50?'var(--amber)':'var(--red)'}">${e.total_score}</strong></td>
+      <td><span class="badge badge-${grade.includes('A')?'completed':grade==='B'?'in_progress':grade==='C'?'pending':'not_started'}">${grade}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function scoreRing(score, color) {
+  const r=28, c=2*Math.PI*r, dash=c*score/100;
+  const col = {green:'var(--green)',amber:'var(--amber)',red:'var(--red)'}[color]||'var(--primary)';
+  return `<div class="score-ring">
+    <svg width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/>
+      <circle cx="35" cy="35" r="${r}" fill="none" stroke="${col}" stroke-width="5"
+        stroke-dasharray="${dash} ${c}" stroke-linecap="round"/>
+    </svg>
+    <div class="score-text"><span>${score}</span><span class="score-label">/ 100</span></div>
+  </div>`;
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────
+async function loadReports() {
+  const [actStats, currProg] = await Promise.all([
+    api('/reports/activity-stats'),
+    api('/reports/curriculum-progress'),
+  ]);
+
+  // Activity participation bar chart
+  const acts = actStats.activities.filter(a=>a.total_registered>0);
+  const ctx1 = document.getElementById('actParticipation').getContext('2d');
+  if (charts.ap) charts.ap.destroy();
+  charts.ap = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels: acts.map(a=>a.name.length>25?a.name.slice(0,25)+'…':a.name),
+      datasets:[
+        {label:'Registered',data:acts.map(a=>a.total_registered),backgroundColor:'rgba(59,130,246,.5)',borderRadius:4},
+        {label:'Checked In',data:acts.map(a=>a.total_checkins),backgroundColor:'rgba(16,185,129,.7)',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#64748b'},grid:{color:'rgba(31,45,66,.6)'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{display:false}}}}
+  });
+
+  // Dept chart
+  const depts = actStats.dept_trends;
+  const ctx2 = document.getElementById('deptChart').getContext('2d');
+  if (charts.dept) charts.dept.destroy();
+  charts.dept = new Chart(ctx2, {
+    type:'bar',
+    data:{
+      labels:depts.map(d=>d.department),
+      datasets:[
+        {label:'Participants',data:depts.map(d=>d.participants),backgroundColor:'rgba(139,92,246,.7)',borderRadius:4},
+        {label:'Total Credits',data:depts.map(d=>d.total_credits),backgroundColor:'rgba(6,182,212,.5)',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#64748b'},grid:{display:false}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(31,45,66,.6)'}}}}
+  });
+
+  // Curriculum chart
+  const ctx3 = document.getElementById('currChart').getContext('2d');
+  if (charts.curr) charts.curr.destroy();
+  charts.curr = new Chart(ctx3, {
+    type:'bar',
+    data:{
+      labels:currProg.map(s=>s.subject.code),
+      datasets:[
+        {label:'Completed',data:currProg.map(s=>s.completed),backgroundColor:'rgba(16,185,129,.7)',borderRadius:4},
+        {label:'In Progress',data:currProg.map(s=>s.in_progress),backgroundColor:'rgba(59,130,246,.5)',borderRadius:4},
+        {label:'Remaining',data:currProg.map(s=>s.not_started+s.pending),backgroundColor:'rgba(31,45,66,.8)',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{stacked:true,ticks:{color:'#64748b'},grid:{display:false}},y:{stacked:true,ticks:{color:'#64748b'},grid:{color:'rgba(31,45,66,.6)'}}}}
+  });
+
+  // Credits pie
+  const cats = actStats.category_breakdown;
+  drawPieChart('creditsChart', cats.map(c=>c.category), cats.map(c=>c.total_credits||0),
+    ['#10b981','#8b5cf6','#f59e0b','#06b6d4','#ef4444']);
+
+  // Activity stats table
+  document.getElementById('actStatsBody').innerHTML = acts.map(a => {
+    const pct = a.total_registered ? Math.round(a.total_checkins/a.total_registered*100) : 0;
+    return `<tr>
+      <td class="td-name">${a.name}</td>
+      <td><span class="badge badge-${a.category}">${a.category.replace('_',' ')}</span></td>
+      <td class="td-mono">${a.total_registered}</td>
+      <td class="td-mono">${a.total_checkins}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prog-bar" style="flex:1;height:5px">
+            <div class="prog-fill ${pct>=70?'green':pct>=40?'amber':'red'}" style="width:${pct}%"></div>
+          </div>
+          <span class="td-mono">${pct}%</span>
+        </div>
+      </td>
+      <td class="td-mono">${Math.round(a.avg_credits||0)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────
+async function loadAlerts() {
+  const alerts = await api('/parent-alerts');
+  const icons = {activity_win:'🏆',absence_alert:'⚠️',checkin:'✅',info:'ℹ️'};
+  const dotCls = {activity_win:'win',absence_alert:'miss',checkin:'info',info:'info'};
+  document.getElementById('alertsList').innerHTML = alerts.length
+    ? alerts.map(a=>`
+        <div class="alert-item">
+          <div class="alert-dot ${dotCls[a.alert_type]||'info'}"></div>
+          <div class="alert-content">
+            <p>${icons[a.alert_type]||'📢'} <strong>${a.name}</strong> — ${a.message}</p>
+            <small>${a.sent_at.slice(0,16)}</small>
+          </div>
+        </div>`).join('')
+    : '<div class="empty">No alerts</div>';
+
+  const winCount  = alerts.filter(a=>a.alert_type==='activity_win').length;
+  const missCount = alerts.filter(a=>a.alert_type==='absence_alert').length;
+  const ciCount   = alerts.filter(a=>a.alert_type==='checkin').length;
+  document.getElementById('alertsSummary').innerHTML = `
+    <div class="stat-card green" style="margin-bottom:12px">
+      <div class="stat-value green">${winCount}</div><div class="stat-label">ACHIEVEMENT ALERTS</div>
+    </div>
+    <div class="stat-card" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);margin-bottom:12px">
+      <div class="stat-value" style="color:var(--red)">${missCount}</div><div class="stat-label">ABSENCE ALERTS</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-value blue">${ciCount}</div><div class="stat-label">CHECK-IN NOTIFICATIONS</div>
+    </div>`;
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay')) e.target.classList.remove('show');
+});
+
+// ── FINGERPRINT ENROLLMENT ────────────────────────────────────────────
+async function loadEnrollStudents() {
+  const students = await api('/students');
+  document.getElementById('enrollStudent').innerHTML =
+    students.map(s =>
+      `<option value="${s.id}">${s.name} (${s.roll_number}) ${s.stored_fp_template ? '✅' : '⭕'}</option>`
+    ).join('');
+}
+
+async function enrollFingerprint() {
+  const sid = document.getElementById('enrollStudent').value;
+  if (!sid) { showStatus('enrollStatus', 'Select a student first', 'err'); return; }
+  showStatus('enrollStatus', 'Scanning fingerprint…', 'inf');
+  let pid;
+  try {
+    pid = await captureFingerprint('fpRingEnroll');
+  } catch(e) {
+    showStatus('enrollStatus', 'Scanner error: ' + e.message, 'err');
+    return;
+  }
+  try {
+    const r = await api(`/students/${sid}/enroll-fingerprint`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pid_data: pid })
+    });
+    showStatus('enrollStatus', '✅ ' + r.message, 'ok');
+    loadEnrollStudents();
+  } catch(e) {
+    showStatus('enrollStatus', '❌ ' + e.message, 'err');
+  }
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────
+async function loadAll() {
+  checkRD();
+  loadDashboard();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('attDateFilter').value = today;
+  loadAll();
+});
+</script>
+</body>
+</html>
