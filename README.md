@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # EduPlatform — Academic & Sports Management System
 ### FastAPI · SQLite · Mantra RD Service · Vanilla JS
 
@@ -97,3 +98,7 @@ edu-platform/
 ├── requirements.txt
 └── README.md
 ```
+=======
+# Smart-Academic-Curriculum-and-Activity-Attendance-System-
+Smart Academic, Curriculum and Activity Attendance System is an intelligent education management platform that combines biometric attendance, curriculum tracking, activity management, and machine learning-based student performance prediction to improve academic monitoring, security, and decision-making.
+>>>>>>> 69344f72d360908610fbf684434b44df586357fd
